@@ -1,0 +1,36 @@
+# Wgrywa chat-worker/worker.js do Cloudflare po każdej zmianie. Działa dopiero po konfiguracji (Krok 8 przewodnika);
+# wcześniej krok wdrożenia jest po prostu pomijany.
+name: Deploy chat worker
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["chat-worker/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sprawdź konfigurację
+        id: cfg
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ] || grep -q "WKLEJ_ID_KV" chat-worker/wrangler.toml; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Automatyczne wdrażanie jest jeszcze nieskonfigurowane (brak sekretów albo ID KV). Pomijam."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy do Cloudflare
+        if: steps.cfg.outputs.run == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: chat-worker

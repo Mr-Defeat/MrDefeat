@@ -1,0 +1,12 @@
+# Konfiguracja automatycznego wdrażania Workera z GitHuba (patrz Krok 8 w PRZEWODNIK-OD-A-DO-Z.md)
+name = "mrdefeat-chat"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+keep_vars = true   # nie kasuj zmiennych ustawionych w panelu Cloudflare
+
+[[kv_namespaces]]
+binding = "KV"
+id = "WKLEJ_ID_KV"   # Cloudflare -> Storage & Databases -> KV -> mrdefeat -> ID
+
+[ai]
+binding = "AI"
